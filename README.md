@@ -13,7 +13,7 @@ Claude のデスクトップアプリとスマホアプリの見た目を、ク�
 Claude Code の入力欄に、次の1行を打ちます。
 
 ```
-/plugin install christmas --marketplace junjun/claude-christmas-theme
+/plugin install christmas --marketplace ogurakokusai-oss/claude-christmas-theme
 ```
 
 続けて聞かれたら、`y`（この置き場所を追加する）を選び、入れる範囲を選びます。
@@ -21,7 +21,7 @@ Claude Code の入力欄に、次の1行を打ちます。
 ターミナルから入れる場合は次の1行です。
 
 ```
-claude plugin install christmas --marketplace junjun/claude-christmas-theme
+claude plugin install christmas --marketplace ogurakokusai-oss/claude-christmas-theme
 ```
 
 ## 外し方
