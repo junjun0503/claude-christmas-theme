@@ -1,5 +1,6 @@
 {
   "name": "christmas",
-  "version": "0.1.0",
-  "description": "クリスマスの見た目（もみの木の緑・雪・電飾）"
+  "version": "0.2.0",
+  "description": "クリスマスの見た目（もみの木の緑・雪・電飾）。会話が長くなるほど雪が増える",
+  "types": "./types/index.d.ts"
 }

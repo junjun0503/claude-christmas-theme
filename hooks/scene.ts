@@ -14,11 +14,11 @@ function rand(seed: number): () => number {
   }
 }
 
-function flakes(): string {
+function flakes(count: number): string {
   const next = rand(1225)
   const out: string[] = []
 
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < count; i++) {
     const x = Math.round(next() * W)
     const y = Math.round(next() * H)
     const r = (2.2 + next() * 4.2).toFixed(1)
@@ -113,7 +113,63 @@ function santa(): string {
   )
 }
 
-export const SNOW_SCENE =
+// An original two-ball snowman in a knit hat and scarf, walking along the snow.
+// Feet are at (0, 0) in its own drawing; it faces right.
+function snowman(): string {
+  return (
+    `<g transform="translate(360 856) scale(1.2)">` +
+    `<g class="walk">` +
+    `<g class="hop">` +
+    `<ellipse class="foot footA" cx="-12" cy="-3" rx="11" ry="5"/>` +
+    `<ellipse class="foot footB" cx="14" cy="-3" rx="11" ry="5"/>` +
+    `<circle class="snowbody" cx="0" cy="-34" r="32" stroke-width="2"/>` +
+    `<circle class="snowbody" cx="2" cy="-88" r="24" stroke-width="2"/>` +
+    `<path class="stick" d="M-26 -50 L-52 -66 M-42 -60 L-46 -74 M26 -52 L54 -70 M44 -64 L50 -78" fill="none" stroke-width="3" stroke-linecap="round"/>` +
+    `<circle class="coal" cx="0" cy="-44" r="3"/>` +
+    `<circle class="coal" cx="0" cy="-30" r="3"/>` +
+    `<circle class="coal" cx="0" cy="-16" r="3"/>` +
+    `<path d="M-20 -66 Q2 -58 24 -68 L24 -60 Q2 -50 -20 -58 Z" fill="#2f8a5f"/>` +
+    `<path d="M-14 -62 L-22 -36 L-12 -36 L-6 -60 Z" fill="#2f8a5f"/>` +
+    `<path d="M-15 -100 Q2 -134 22 -102 Z" fill="#c62f3b"/>` +
+    `<rect x="-17" y="-104" width="40" height="7" rx="3" fill="#e9e3d6"/>` +
+    `<circle cx="5" cy="-122" r="6" fill="#f6f2ec"/>` +
+    `<circle class="coal" cx="-2" cy="-92" r="2.6"/>` +
+    `<circle class="coal" cx="11" cy="-92" r="2.6"/>` +
+    `<path d="M14 -86 L36 -82 L14 -80 Z" fill="#e47a2e"/>` +
+    `<path class="smile" d="M-3 -77 Q6 -71 14 -77" fill="none" stroke-width="2" stroke-linecap="round"/>` +
+    `</g>` +
+    `</g>` +
+    `</g>`
+  )
+}
+
+// A decorated fir standing on the snow path: star, gold garland, baubles.
+function tree(x: number, y: number, size: number): string {
+  const baubles: Array<[number, number, string]> = [
+    [-48, -30, '#d8434f'], [-12, -24, '#e8b84a'], [30, -34, '#4f8fc0'], [56, -26, '#d8434f'],
+    [-34, -82, '#4f8fc0'], [6, -78, '#d8434f'], [36, -86, '#e8b84a'],
+    [-18, -130, '#e8b84a'], [18, -134, '#d8434f'],
+  ]
+  const balls = baubles
+    .map(([bx, by, color], i) =>
+      `<circle class="bauble" cx="${bx}" cy="${by}" r="5.5" fill="${color}" style="animation-delay:-${(i % 3) * 3}s"/>`,
+    )
+    .join('')
+
+  return (
+    `<g transform="translate(${x} ${y}) scale(${size})">` +
+    `<rect x="-9" y="-18" width="18" height="18" fill="#6b4a2f"/>` +
+    `<path class="pine" d="M-80 -18 L0 -100 L80 -18 Z"/>` +
+    `<path class="pine" d="M-62 -70 L0 -145 L62 -70 Z"/>` +
+    `<path class="pine" d="M-44 -120 L0 -190 L44 -120 Z"/>` +
+    `<path class="garland" d="M-60 -40 Q0 -18 60 -46 M-44 -92 Q0 -72 46 -98 M-28 -140 Q0 -126 28 -146" fill="none" stroke-width="3" stroke-linecap="round"/>` +
+    balls +
+    `<path class="star" d="M0 -214 L6 -202 L19 -201 L9 -192 L12 -179 L0 -186 L-12 -179 L-9 -192 L-19 -201 L-6 -202 Z"/>` +
+    `</g>`
+  )
+}
+
+export const snowScene = (count: number): string =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">` +
   `<style>` +
   `.sky{fill:#f1ece4}` +
@@ -126,7 +182,7 @@ export const SNOW_SCENE =
   `.flake{fill:#f4f1ea}` +
   `.wire{stroke:#3a4a42}` +
   `.hill{fill:#18291f}` +
-  `.pine{fill:#0b1712}` +
+  `.pine{fill:#1f4a35}` +
   `}` +
   `.deer{fill:#7a4b2a}.deerline{stroke:#7a4b2a}.rein{stroke:#7a4b2a}` +
   `.sack{fill:#2f6b4f}.sleigh{fill:#9c2230}.runner{stroke:#b8860b}` +
@@ -134,6 +190,22 @@ export const SNOW_SCENE =
   `.deer{fill:#c49a6c}.deerline{stroke:#c49a6c}.rein{stroke:#c49a6c}` +
   `.sack{fill:#3f9d6b}.sleigh{fill:#c62f3b}.runner{stroke:#e8b84a}` +
   `}` +
+  `.snowbody{fill:#ffffff;stroke:#a9bcc6}.foot{fill:#ffffff;stroke:#a9bcc6;stroke-width:1.5}` +
+  `.stick{stroke:#6b4a2f}.coal{fill:#2b2a28}.smile{stroke:#2b2a28}` +
+  `@media (prefers-color-scheme: dark){` +
+  `.snowbody{fill:#eef2f0;stroke:#c9d4cf}.foot{fill:#eef2f0;stroke:#c9d4cf}` +
+  `.stick{stroke:#a07a55}` +
+  `}` +
+  `.garland{stroke:#d4a53c}.star{fill:#e8b84a}` +
+  `.bauble{opacity:.9;animation:glow 9s ease-in-out infinite}` +
+  `.walk{animation:walk 110s linear infinite}` +
+  `.hop{animation:hop 1.6s ease-in-out infinite}` +
+  `.footA{animation:stepA 1.6s ease-in-out infinite}` +
+  `.footB{animation:stepB 1.6s ease-in-out infinite}` +
+  `@keyframes walk{from{transform:translateX(-520px)}to{transform:translateX(1420px)}}` +
+  `@keyframes hop{0%{transform:translateY(0)}25%{transform:translateY(-4px)}50%{transform:translateY(0)}75%{transform:translateY(-4px)}100%{transform:translateY(0)}}` +
+  `@keyframes stepA{0%{transform:translateY(0)}25%{transform:translateY(-5px)}50%{transform:translateY(0)}100%{transform:translateY(0)}}` +
+  `@keyframes stepB{0%{transform:translateY(0)}50%{transform:translateY(0)}75%{transform:translateY(-5px)}100%{transform:translateY(0)}}` +
   `.fly{animation:fly 75s linear infinite}` +
   `.bob{animation:bob 6s ease-in-out infinite}` +
   `@keyframes fly{from{transform:translate(-420px,90px)}to{transform:translate(1900px,-60px)}}` +
@@ -145,10 +217,12 @@ export const SNOW_SCENE =
   `</style>` +
   `<rect class="sky" x="0" y="0" width="${W}" height="${H}"/>` +
   `<path class="hill" d="M0 930 Q260 860 520 925 T1040 915 T1600 900 V1000 H0 Z"/>` +
-  `<path class="pine" d="M70 940 L110 850 L95 850 L125 790 L112 790 L140 730 L168 790 L155 790 L185 850 L170 850 L210 940 Z"/>` +
-  `<path class="pine" d="M1440 930 L1470 865 L1459 865 L1482 820 L1472 820 L1495 772 L1518 820 L1508 820 L1531 865 L1520 865 L1550 930 Z"/>` +
+  `<path class="hill" d="M0 858 Q400 836 800 854 T1600 846 V872 Q1200 884 800 872 T0 874 Z"/>` +
+  tree(150, 862, 1) +
+  tree(1480, 856, 0.85) +
   santa() +
-  flakes() +
+  snowman() +
+  flakes(count) +
   wire() +
   lights() +
   `</svg>`

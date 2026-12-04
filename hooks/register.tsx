@@ -1,7 +1,14 @@
-import type { Register, ThemeSetArgs } from 'claude-code'
+import { atom, read, update } from 'claude-code'
+import type { EngineInterface, Register, ThemeSetArgs } from 'claude-code'
 
 import { makeColors } from './make-colors.js'
-import { SNOW_SCENE } from './scene'
+import { snowScene } from './scene'
+
+// 0 to 10: how full the conversation's context is, in tenths.
+const snow = atom({ plugin: 'christmas', key: 'snow' } as const, 0)
+
+// A fresh chat has a light snowfall; a long one, a blizzard.
+const flakeCount = (level: number): number => 25 + level * 12
 
 // Snowy paper by day, a pine wood at night. Green leads, red and gold follow.
 const { theme, problems } = makeColors({
@@ -51,17 +58,42 @@ export const register: Register = on => {
     if (!set.isDrawn) {
       $.ui.log(`christmas: ${set.reason}`)
     }
+    // A resumed chat starts with the snow it had.
+    await measure($)
 
     return next(e)
   })
 
-  on('ui.render', { component: 'Backdrop' }, ($, e, next) => {
+  // After each turn, read how full the context is and let the snow follow it.
+  // Only a change of a whole tenth redraws the scene.
+  const measure = async ($: EngineInterface): Promise<void> => {
+    const usage = await $.session.usage()
+    const percent = usage.context.percent ?? 0
+    const level = Math.max(0, Math.min(10, Math.floor(percent / 10)))
+
+    if ((await read($, snow)) !== level) {
+      await update($, snow, () => level)
+    }
+  }
+
+  on('turn.complete', async ($, e, next) => {
+    const done = await next(e)
+
+    if (e.agentId === undefined) {
+      await measure($)
+    }
+
+    return done
+  })
+
+  on('ui.render', { component: 'Backdrop' }, async ($, e, next) => {
     if (e.surface !== 'desktop' && e.surface !== 'mobile') {
       return next(e)
     }
 
     const { Svg } = $.ui.resolve(e)
+    const level = await read($, snow)
 
-    return <Svg source={SNOW_SCENE} alt="静かに降る雪と、上に渡した電飾" />
+    return <Svg source={snowScene(flakeCount(level))} alt="静かに降る雪と、上に渡した電飾" />
   })
 }
