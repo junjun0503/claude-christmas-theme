@@ -46,6 +46,18 @@ const LOOK: ThemeSetArgs = {
   backdrop: { scene: 'snow', glass: { blur: 1, opacity: 0.55 } },
 }
 
+// After each turn, read how full the context is and let the snow follow it.
+// Only a change of a whole tenth redraws the scene.
+async function measure($: EngineInterface): Promise<void> {
+  const usage = await $.session.usage()
+  const percent = usage.context.percent ?? 0
+  const level = Math.max(0, Math.min(10, Math.floor(percent / 10)))
+
+  if ((await read($, snow)) !== level) {
+    await update($, snow, () => level)
+  }
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const unpainted = problems.find(line => line.startsWith("Desktop won't paint"))
@@ -63,18 +75,6 @@ export const register: Register = on => {
 
     return next(e)
   })
-
-  // After each turn, read how full the context is and let the snow follow it.
-  // Only a change of a whole tenth redraws the scene.
-  const measure = async ($: EngineInterface): Promise<void> => {
-    const usage = await $.session.usage()
-    const percent = usage.context.percent ?? 0
-    const level = Math.max(0, Math.min(10, Math.floor(percent / 10)))
-
-    if ((await read($, snow)) !== level) {
-      await update($, snow, () => level)
-    }
-  }
 
   on('turn.complete', async ($, e, next) => {
     const done = await next(e)
